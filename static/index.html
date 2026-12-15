@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viral Video Stüdyosu</title>
+  <link rel="stylesheet" href="/static/app.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Viral Video Stüdyosu</div>
+          <div class="brand-sub">Referans Analizi &amp; Özgün Üretim Hattı</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="sse-pill" class="status-pill">
+          <span class="pulse-dot"></span>
+          <span id="sse-text">Bağlanıyor...</span>
+        </div>
+        <button id="engine-pill" class="engine-pill" type="button" title="Motor ayarlarını aç">
+          Yerel Motor
+        </button>
+        <button id="open-settings-btn" class="btn-ghost" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
+          <span>Ayarlar</span>
+        </button>
+        <button id="logout-btn" class="btn-ghost danger-text" type="button">Çıkış</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- API Key Setup Warning Banner -->
+    <section id="api-key-banner" class="api-warning-banner hidden">
+      <div class="api-warning-body">
+        <strong>Gemini API Anahtarı Gerekli</strong>
+        <span>
+          Gönderdiğiniz referans videoyu gerçekten izleyip aynı alanda (ör. boks drilleri) ama birbirini tekrarlamayan özgün videolar üretebilmek için Ayarlar'dan Gemini API anahtarınızı ekleyin.
+        </span>
+      </div>
+      <button id="banner-open-settings-btn" class="btn-primary" type="button">Gemini API Anahtarı Ekle</button>
+    </section>
+
+    <!-- Compact Metrics Strip -->
+    <section class="stats-strip">
+      <div class="stat-card">
+        <div class="stat-info">
+          <span class="stat-label">Toplam Proje</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+        </div>
+        <div class="stat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-info">
+          <span class="stat-label">Hazır Video</span>
+          <strong id="stat-completed" class="stat-value accent-emerald">0</strong>
+        </div>
+        <div class="stat-icon emerald">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-info">
+          <span class="stat-label">Canlı İşlenen</span>
+          <strong id="stat-active" class="stat-value accent-indigo">0</strong>
+        </div>
+        <div class="stat-icon indigo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-info">
+          <span class="stat-label">Hata</span>
+          <strong id="stat-failed" class="stat-value accent-rose">0</strong>
+        </div>
+        <div class="stat-icon rose">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6m0-6 6 6"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Workspace -->
+    <section class="studio-grid">
+      <!-- Left: Reference Video Upload -->
+      <article class="studio-card panel-card">
+        <div class="card-head">
+          <div class="card-head-title">
+            <h2>Referans Video Yükle</h2>
+          </div>
+          <span class="chip">MP4 · MOV · MKV · WEBM</span>
+        </div>
+
+        <form id="upload-form">
+          <div id="dropzone" class="dropzone">
+            <input
+              id="video-input"
+              class="file-input-overlay"
+              type="file"
+              accept="video/*,.mp4,.mov,.mkv,.webm,.avi,.m4v,.mpeg,.mpg,.wmv,.flv,.3gp,.ts"
+              aria-label="Video dosyası seç"
+            />
+            <div class="dropzone-content">
+              <div class="drop-icon-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div class="drop-title">Referans videoyu buraya sürükle veya tıkla</div>
+              <div class="drop-sub">Maks. 1 GB • MP4, MOV, MKV, WEBM ve tüm standart video formatları</div>
+              <span class="drop-cta-pill">Bilgisayardan Video Seç</span>
+            </div>
+          </div>
+
+          <!-- Instant Local Preview When Selected -->
+          <div id="selected-preview" class="selected-preview hidden">
+            <div class="preview-thumb-box">
+              <video id="local-preview-video" muted playsinline preload="metadata"></video>
+            </div>
+            <div class="preview-meta">
+              <div id="preview-file-name" class="preview-name">-</div>
+              <div id="preview-file-size" class="preview-size">-</div>
+            </div>
+            <div class="preview-actions">
+              <label for="video-input" id="change-file-btn" class="btn-ghost">Değiştir</label>
+              <button id="clear-file-btn" class="btn-ghost danger-text" type="button">Kaldır</button>
+            </div>
+          </div>
+
+          <div id="upload-progress-wrap" class="upload-progress hidden">
+            <div class="progress-meta">
+              <span id="upload-progress-label">Sunucuya yükleniyor...</span>
+              <span id="upload-progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="upload-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <label class="field-label" for="prompt-input">Özgün Konu / Yönlendirme (İsteğe Bağlı)</label>
+          <textarea
+            id="prompt-input"
+            rows="3"
+            placeholder="Örn: Aynı kanca ve tempo mantığıyla üretkenlik ipuçları üzerine sıfırdan bir Reels videosu üret..."
+          ></textarea>
+
+          <div class="form-row-3">
+            <div>
+              <label class="field-label" for="aspect-select">Video Formatı</label>
+              <select id="aspect-select">
+                <option value="9:16" selected>9:16 Dikey (Reels/Shorts)</option>
+                <option value="16:9">16:9 Yatay (YouTube)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="voice-select">Seslendirme</label>
+              <select id="voice-select">
+                <option value="tr-TR-AhmetNeural" selected>Ahmet (Türkçe Erkek)</option>
+                <option value="tr-TR-EmelNeural">Emel (Türkçe Kadın)</option>
+                <option value="en-US-ChristopherNeural">Christopher (EN Erkek)</option>
+                <option value="en-US-JennyNeural">Jenny (EN Kadın)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="mode-select">Üretim Modu</label>
+              <select id="mode-select">
+                <option value="auto" selected>Tam Otomatik Üretim</option>
+                <option value="analyze_only">Sadece Analiz Et</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="upload-error" class="alert-error hidden"></div>
+
+          <button id="submit-job-btn" type="submit" class="btn-primary full-width submit-cta">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Videoyu Gönder ve Üretimi Başlat</span>
+          </button>
+        </form>
+      </article>
+
+      <!-- Right: Live Pipeline Tracker -->
+      <article class="studio-card panel-card">
+        <div class="card-head">
+          <div class="card-head-title">
+            <h2>Canlı Üretim Hattı</h2>
+          </div>
+          <span id="live-job-badge" class="chip">Bekleniyor</span>
+        </div>
+
+        <div id="live-empty" class="empty-live">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
+          </svg>
+          <div>Henüz aktif bir işlem yok. Soldan bir referans video gönderdiğinizde tüm analiz ve render adımları burada canlı akar.</div>
+        </div>
+
+        <div id="live-body" class="live-body hidden">
+          <div class="live-title-row">
+            <div>
+              <h3 id="live-title" class="live-title">-</h3>
+              <div id="live-subtitle" class="live-subtitle">-</div>
+            </div>
+            <div class="live-right-meta">
+              <span id="live-elapsed" class="elapsed-pill">00:00</span>
+              <span id="live-pct" class="live-pct">0%</span>
+            </div>
+          </div>
+
+          <div class="progress-track large">
+            <div id="live-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+
+          <div id="stage-stepper" class="stage-stepper"></div>
+
+          <div class="live-console-head">
+            <span>Canlı Aşama Günlüğü</span>
+            <button id="live-detail-btn" class="btn-mini" type="button">Detayları Aç</button>
+          </div>
+          <div id="live-log-box" class="log-console"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Video Library -->
+    <section class="studio-card panel-card">
+      <div class="library-head">
+        <div>
+          <h2>Üretilen Videolar &amp; İş Geçmişi</h2>
+          <p class="muted-text">Tamamlanan videoları doğrudan panelde izleyebilir veya tek tıkla MP4 indirebilirsiniz.</p>
+        </div>
+        <div class="library-controls">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="search" placeholder="Videolarda ara..." />
+          </div>
+          <div class="filter-tabs" role="tablist">
+            <button class="filter-btn active" data-filter="all" type="button">Tümü <span id="cnt-all">0</span></button>
+            <button class="filter-btn" data-filter="completed" type="button">Hazır <span id="cnt-completed">0</span></button>
+            <button class="filter-btn" data-filter="active" type="button">İşleniyor <span id="cnt-active">0</span></button>
+            <button class="filter-btn" data-filter="failed" type="button">Hata <span id="cnt-failed">0</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="jobs-empty" class="empty-library">
+        Henüz eşleşen video yok. İlk referans videonu yükleyerek başla!
+      </div>
+      <div id="jobs-grid" class="jobs-grid"></div>
+    </section>
+  </main>
+
+  <!-- Video Detail & Player Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal-card studio-card modal-xl">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-title">Video Detayı</h3>
+          <span id="modal-status-line" class="muted-text"></span>
+        </div>
+        <button id="close-detail-btn" class="icon-btn" type="button">Kapat (Esc)</button>
+      </div>
+
+      <div class="modal-player-grid">
+        <div class="player-column">
+          <div class="player-toggle">
+            <button id="show-output-video-btn" class="filter-btn active" type="button">Üretilen Viral Video</button>
+            <button id="show-source-video-btn" class="filter-btn" type="button">Referans Video</button>
+          </div>
+          <div class="video-frame">
+            <video id="modal-video" controls playsinline preload="metadata"></video>
+            <div id="modal-no-video" class="no-video-msg hidden">Bu video henüz üretilmedi.</div>
+          </div>
+          <div class="player-actions">
+            <a id="modal-download-link" class="btn-primary hidden" href="#" download>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>MP4 İndir</span>
+            </a>
+            <button id="modal-variation-btn" class="btn-ghost" type="button">Yeni Varyasyon</button>
+            <button id="modal-retry-btn" class="btn-ghost" type="button">Yeniden Üret</button>
+          </div>
+        </div>
+
+        <div class="inspector-column">
+          <div class="filter-tabs">
+            <button class="tab-btn active" data-tab="analysis" type="button">Viral Analiz</button>
+            <button class="tab-btn" data-tab="script" type="button">Senaryo &amp; Sahneler</button>
+            <button class="tab-btn" data-tab="logs" type="button">İşlem Günlüğü</button>
+            <button class="tab-btn" data-tab="rerun" type="button">Yeni Prompt ile Üret</button>
+          </div>
+
+          <div id="tab-analysis" class="tab-pane"></div>
+          <div id="tab-script" class="tab-pane hidden"></div>
+          <div id="tab-logs" class="tab-pane hidden"></div>
+          <div id="tab-rerun" class="tab-pane hidden">
+            <label class="field-label" for="rerun-prompt">Yeni Konu / Yönlendirme</label>
+            <textarea id="rerun-prompt" rows="4" placeholder="Farklı bir konu veya vurgu ile tekrar üret..."></textarea>
+            <div class="form-row-2">
+              <div>
+                <label class="field-label" for="rerun-aspect">Format</label>
+                <select id="rerun-aspect">
+                  <option value="9:16">9:16 Dikey</option>
+                  <option value="16:9">16:9 Yatay</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="rerun-voice">Seslendirme</label>
+                <select id="rerun-voice">
+                  <option value="tr-TR-AhmetNeural">Ahmet (TR)</option>
+                  <option value="tr-TR-EmelNeural">Emel (TR)</option>
+                  <option value="en-US-ChristopherNeural">Christopher (EN)</option>
+                  <option value="en-US-JennyNeural">Jenny (EN)</option>
+                </select>
+              </div>
+            </div>
+            <button id="rerun-submit-btn" class="btn-primary full-width submit-cta" type="button">Bu Ayarlarla Yeniden Üret</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card studio-card modal-md">
+      <div class="modal-head">
+        <div>
+          <h3>Panel &amp; Yapay Zeka Ayarları</h3>
+          <span class="muted-text">Gemini API, panel şifresi ve sunucu bağlantısı</span>
+        </div>
+        <button id="close-settings-btn" class="icon-btn" type="button">Kapat</button>
+      </div>
+
+      <div class="settings-section">
+        <h4>Gemini Multimodal &amp; Veo Video Motoru</h4>
+        <p class="muted-text">
+          Gemini API anahtarı eklendiğinde sistem yüklediğiniz videoyu kare kare izler, konusunu ve görsel dilini çözer; aynı alanda ama tekrar etmeyen özgün videolar üretir.
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--cyan); font-weight: 600;">Google AI Studio'dan API Anahtarı Al &rarr;</a>
+        </p>
+
+        <label class="field-label" for="gemini-key-input">Gemini API Anahtarı</label>
+        <input id="gemini-key-input" type="password" placeholder="AIza... (boş bırakırsanız mevcut korunur)" />
+        <div id="gemini-key-status" class="muted-text small-note"></div>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="gemini-model-select">Analiz &amp; Senaryo Modeli</label>
+            <select id="gemini-model-select">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Hızlı &amp; Multimodal)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Derin Analiz)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="video-engine-select">Video Üretim Motoru</label>
+            <select id="video-engine-select">
+              <option value="auto">Otomatik (Önce Veo Video, yoksa AI Görsel)</option>
+              <option value="images">AI Sahne Görselleri + Kurgu</option>
+              <option value="veo">Sadece Veo AI Hareketli Video</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="veo-model-select">Veo Video Modeli</label>
+            <select id="veo-model-select">
+              <option value="veo-2.0-generate-001">veo-2.0-generate-001</option>
+              <option value="veo-3.0-generate-preview">veo-3.0-generate-preview</option>
+            </select>
+          </div>
+          <div class="checkbox-field">
+            <label>
+              <input id="ai-images-check" type="checkbox" checked />
+              <span>AI Sahne Görseli Üret</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="test-gemini-btn" class="btn-ghost" type="button">Bağlantıyı Test Et</button>
+          <button id="save-settings-btn" class="btn-primary" type="button">Ayarları Kaydet</button>
+        </div>
+        <div id="settings-feedback" class="feedback-msg hidden"></div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="settings-section">
+        <h4>Panel Şifresini Değiştir</h4>
+        <div class="form-row-2">
+          <input id="cur-pw-input" type="password" placeholder="Mevcut şifre" />
+          <input id="new-pw-input" type="password" placeholder="Yeni şifre (en az 6 karakter)" />
+        </div>
+        <div class="btn-row">
+          <button id="change-pw-btn" class="btn-ghost" type="button">Şifreyi Güncelle</button>
+        </div>
+        <div id="pw-feedback" class="feedback-msg hidden"></div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="settings-section">
+        <h4>Sunucu &amp; Süreklilik Bilgisi</h4>
+        <div id="server-info-box" class="server-info-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-card studio-card modal-sm">
+      <div class="modal-head">
+        <div>
+          <h3 id="confirm-title">Onay</h3>
+          <p id="confirm-message" class="muted-text"></p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="confirm-cancel-btn" class="btn-ghost" type="button">Vazgeç</button>
+        <button id="confirm-ok-btn" class="btn-danger" type="button">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>

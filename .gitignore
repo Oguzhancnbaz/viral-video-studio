@@ -1,0 +1,33 @@
+# Runtime data, database, secrets, uploaded & generated media
+data/
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Databases, logs & PIDs
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.pid
+
+# Video / audio artifacts & temp files
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.m4v
+*.mp3
+*.wav
+*.ass
+.DS_Store
+Thumbs.db

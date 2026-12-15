@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giriş — Viral Video Stüdyosu</title>
+  <link rel="stylesheet" href="/static/app.css?v=4" />
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section id="auth-card" class="auth-card studio-card">
+      <div class="auth-brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Viral Video Stüdyosu</div>
+          <div class="brand-sub">Kişisel Üretim &amp; Analiz Paneli</div>
+        </div>
+      </div>
+
+      <h1 class="auth-title">Panele Giriş</h1>
+      <p class="auth-subtitle">
+        Referans videoları yükle, üretim aşamalarını canlı izle ve aynı viral mantıkla üretilen videolarını indir.
+      </p>
+
+      <form id="login-form">
+        <label class="field-label" for="password-input">Panel Şifresi</label>
+        <div class="password-wrap">
+          <input
+            id="password-input"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            placeholder="Şifrenizi girin..."
+            required
+            autofocus
+          />
+          <button type="button" id="toggle-pw" class="icon-btn" title="Şifreyi Göster veya Gizle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <div id="login-error" class="alert-error hidden"></div>
+
+        <button type="submit" id="login-btn" class="btn-primary full-width submit-cta">
+          Panele Giriş Yap
+        </button>
+      </form>
+
+      <p class="auth-hint">
+        Başlangıç şifresi proje klasöründeki <code>data/initial_password.txt</code> dosyasında saklanır.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const card = document.getElementById("auth-card");
+    const form = document.getElementById("login-form");
+    const pwInput = document.getElementById("password-input");
+    const toggleBtn = document.getElementById("toggle-pw");
+    const errBox = document.getElementById("login-error");
+    const submitBtn = document.getElementById("login-btn");
+
+    toggleBtn.addEventListener("click", () => {
+      pwInput.type = pwInput.type === "password" ? "text" : "password";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.add("hidden");
+      card.classList.remove("shake");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Doğrulanıyor...";
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pwInput.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || "Giriş başarısız.";
+          errBox.classList.remove("hidden");
+          void card.offsetWidth;
+          card.classList.add("shake");
+        } else {
+          window.location.href = "/";
+        }
+      } catch {
+        errBox.textContent = "Sunucuya bağlanılamadı.";
+        errBox.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Panele Giriş Yap";
+      }
+    });
+  </script>
+</body>
+</html>
